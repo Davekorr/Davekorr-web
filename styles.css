@@ -592,3 +592,12 @@ body.dock-auto.dock-peek .dock-wrap{transform:none}
 .npm-play svg{width:20px;height:20px}
 .v-stage img,.ph-cell img,.widget img,.ps-img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .ct-link{background:none;border:0;padding:0;color:#ff9f63;font:inherit;cursor:pointer;text-decoration:underline}
+
+/* Floating "Read the story" button inside an album (opens the album's write-up in Notes) */
+.alb-fab{position:absolute;right:16px;bottom:68px;z-index:4;display:flex;align-items:center;gap:6px;padding:10px 16px;min-height:40px;border-radius:999px;border:1px solid rgba(255,159,99,.35);background:rgba(28,24,22,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#ff9f63;font:600 14px Inter,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:fab-in .45s cubic-bezier(.32,.72,0,1) both;transition:transform .25s cubic-bezier(.32,.72,0,1),background .2s}
+.alb-fab[hidden]{display:none}
+.alb-fab:hover{transform:translateY(-2px);background:rgba(40,34,30,.92)}
+.mode-phone .alb-fab{bottom:104px;right:14px}
+.win.full .alb-fab{bottom:24px;right:24px}
+@keyframes fab-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.alb-fab{animation:none}}

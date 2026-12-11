@@ -560,14 +560,14 @@
       '</svg>' + pins + '</div></div>';
   }
   /* ---------- Photos ---------- */
-  function Photos(root, opts) {
+  function Photos(root, opts, api) {
     var tab = 'library', album = null, list = [], vi = -1, info = false;
     var liked = store.get('liked', {});
     var side = '<aside class="ph-side" aria-label="Photos sidebar"><button type="button" data-tab="library">' + I.lib + 'Library</button><button type="button" data-tab="albums">' + I.grid + 'Albums</button><button type="button" data-tab="places">' + I.pin + 'Places</button>' +
       '<div class="ph-side-h">My Albums</div>' + S.albums.map(function (a) { var n = albumPhotos(a.id).length; return '<button type="button" class="ph-side-a" data-act="album" data-id="' + esc(a.id) + '"><span>' + esc(a.name) + '</span><i>' + (n || '') + '</i></button>'; }).join('') + '</aside>';
     root.innerHTML = '<div class="app photos">' + side + '<div class="app-h"><button class="back" type="button" data-act="back" hidden>‹ Albums</button><h2></h2><span class="sub"></span></div>' +
-      '<div class="app-scroll" data-body></div><nav class="ph-tabs"><button type="button" data-tab="library">' + I.lib + 'Library</button><button type="button" data-tab="albums">' + I.grid + 'Albums</button><button type="button" data-tab="places">' + I.pin + 'Places</button></nav></div>';
-    var app = root.firstChild, body = $('[data-body]', root), h2 = $('h2', root), sub = $('.sub', root), back = $('.back', root);
+      '<div class="app-scroll" data-body></div><button type="button" class="alb-fab" data-act="story" hidden>📝 Read the story</button><nav class="ph-tabs"><button type="button" data-tab="library">' + I.lib + 'Library</button><button type="button" data-tab="albums">' + I.grid + 'Albums</button><button type="button" data-tab="places">' + I.pin + 'Places</button></nav></div>';
+    var app = root.firstChild, fab = $('.alb-fab', root), body = $('[data-body]', root), h2 = $('h2', root), sub = $('.sub', root), back = $('.back', root);
     function cells(ps, start) {
       start = start || 0;
       return '<div class="ph-grid">' + ps.map(function (p, j) {
@@ -581,6 +581,9 @@
       Array.prototype.forEach.call(root.querySelectorAll('.ph-tabs button, .ph-side [data-tab]'), function (b) { b.classList.toggle('on', !album && b.dataset.tab === tab); });
       Array.prototype.forEach.call(root.querySelectorAll('.ph-side-a'), function (b) { b.classList.toggle('on', b.dataset.id === album); });
       back.hidden = !album;
+      // floating "Read the story" button: shown inside an album that has a write-up in Notes
+      var note = album && (S.notes || []).filter(function (n) { return n.album === album && n.type === 'text'; })[0];
+      fab.hidden = !note; if (note) { fab.dataset.doc = note.id; fab.setAttribute('aria-label', 'Read the story: ' + note.title + ', in Notes'); }
       if (album) {
         var a = S.albums.filter(function (x) { return x.id === album; })[0]; list = albumPhotos(album);
         h2.textContent = a ? a.name : ''; sub.textContent = list.length ? list.length + ' photos' : '';
@@ -725,6 +728,7 @@
       if (act === 'view') viewer(+b.dataset.i);
       else if (act === 'album') { album = b.dataset.id; draw(); }
       else if (act === 'back') { album = null; tab = 'albums'; draw(); }
+      else if (act === 'story') { if (api && b.dataset.doc) api.open('notes', { doc: b.dataset.doc }); }
       else if (act === 'more') { var st = b.closest('.alb-story'); st.classList.toggle('open'); b.textContent = st.classList.contains('open') ? 'Show less' : 'Read more'; }
       else if (act === 'close') closeViewer();
       else if (act === 'next') viewer(vi + 1);
